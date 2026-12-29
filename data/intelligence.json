@@ -1,0 +1,167 @@
+{
+  "scopeGame": "Project Nova",
+  "analyzedAt": "2026-12-29T12:59:30.196Z",
+  "clusterCount": 6,
+  "enrichments": [
+    {
+      "id": "CL-rewards-economy",
+      "title": "Post-Match and Challenge Rewards Failing to Save or Display",
+      "summary": "Players across multiple platforms report that coins and rewards earned from matches, weekly challenges, and co-op missions disappear upon returning to the lobby, restarting the game, or experiencing a freeze during chest collection.",
+      "commonSymptoms": [
+        "Coins/rewards visible briefly after match completion but missing in lobby or inventory",
+        "Balance reverting to a previous total after game restart",
+        "Freezing for about 5 seconds when collecting post-match reward chests",
+        "Zero coins saved to accounts despite mission complete prompts"
+      ],
+      "differences": [
+        "Platforms span Mobile Android, PC, and Xbox Series X|S",
+        "Trigger actions vary from standard match completion, weekly challenges, loot chests, to co-op missions"
+      ],
+      "hypotheses": [
+        "Hypothesis: A backend transaction timeout or race condition during reward claim validation causes client-side display desync and fails to persist coin balances to the player database."
+      ],
+      "uncertainty": "Exact backend database server logs and player session telemetry are missing to confirm whether the transactions fail completely or if the client simply fails to refresh the local UI state.",
+      "qaTestScenarios": [
+        "Complete a weekly challenge on Mobile Android, claim 500 coins, immediately restart the game, and verify if coin balance rolls back.",
+        "Trigger post-match reward chest collection on PC Windows while monitoring network packets for dropped inventory sync requests.",
+        "Finish co-op missions on Xbox Series X|S and cross-reference client-side success popups with backend player inventory database entries.",
+        "Win a match on Android, claim rewards, and observe if transitioning to the lobby causes coin values to disappear."
+      ],
+      "investigationPriority": "P1",
+      "investigationPriorityReasoning": "Directly impacts core player progression and economy trust, with financial and progression implications across multiple platforms."
+    },
+    {
+      "id": "CL-freeze-stability",
+      "title": "Client Freezes and Character Movement Lockups During Interaction and Matches",
+      "summary": "Players report game freezes, victory screen lockups, unresponsive back buttons during loot box openings, and character movement getting stuck during dodge animations or post-update gameplay.",
+      "commonSymptoms": [
+        "Character stuck and unable to move after update",
+        "Screen frozen on victory pose preventing navigation back to hub",
+        "Character locked mid-dodge animation sliding slowly without cancel/attack inputs",
+        "Loot box button press causing character lock and full screen freeze with non-functional back input"
+      ],
+      "differences": [
+        "Affected platforms include Mobile Android, PC, and Xbox Series X|S",
+        "Specific triggers range from loot box interactions, dodge animations, victory screens, to general movement updates"
+      ],
+      "hypotheses": [
+        "Hypothesis: Input state machines fail to release lock flags when animation cancellation windows overlap with network or UI transition events."
+      ],
+      "uncertainty": "Lack of crash dump files and localized device performance profiling makes it difficult to isolate whether input locks are memory-leak related or state-machine bugs.",
+      "qaTestScenarios": [
+        "Spam dodge inputs on PC Windows to test for mid-animation locking and slow sliding behavior.",
+        "Open loot boxes rapidly on Mobile Android to check if the back button becomes unresponsive and freezes the UI.",
+        "Complete matches on Xbox Series X|S and test input responsiveness on the victory pose screen to see if pressing A fails to return to the hub.",
+        "Verify character movement states immediately after deploying update 2.4 on Android devices."
+      ],
+      "investigationPriority": "P1",
+      "investigationPriorityReasoning": "Hard freezes and input lockups completely halt gameplay, forcing hard resets and degrading user experience."
+    },
+    {
+      "id": "CL-login-auth",
+      "title": "Authentication Failures, Password Management, and Login Errors",
+      "summary": "Users encounter issues logging into the game due to invalid OTP errors despite correct inputs, password manager pasting restrictions, auto-login caching failures, and cancelled Google sign-ins.",
+      "commonSymptoms": [
+        "Invalid code error on correct OTP input during login",
+        "Inability to paste passwords from password manager into the iOS login box",
+        "Game client failing auto-login after website password resets until cached credentials are cleared",
+        "Sign in with Google on iOS triggering a login cancelled message without user action"
+      ],
+      "differences": [
+        "Platforms include Mobile Android, Mobile iOS, and PC Windows",
+        "Authentication vectors vary between OTP, password manager clipboard, website resets, and Google OAuth sign-in"
+      ],
+      "hypotheses": [
+        "Hypothesis: OAuth web-view token handlers and field focus properties on mobile platforms are misconfigured, rejecting clipboard pastes and misinterpreting third-party callback intents."
+      ],
+      "uncertainty": "Missing authentication server logs and SDK version details prevent pinpointing whether the OAuth failure originates from third-party provider APIs or local app bindings.",
+      "qaTestScenarios": [
+        "Attempt to copy and paste a password from a password manager into the login box on Mobile iOS.",
+        "Initiate 'Sign in with Google' on Mobile iOS and monitor if external browser redirection triggers premature cancellation errors.",
+        "Perform a password reset on the external website, then launch the PC Windows client without clearing cache to verify auto-login loop failures.",
+        "Input valid OTP codes on Mobile Android and verify if validation logic rejects correct tokens."
+      ],
+      "investigationPriority": "P2",
+      "investigationPriorityReasoning": "Blocks player access to the game entirely, though workaround options (clearing cache) exist for some cases."
+    },
+    {
+      "id": "CL-multiplayer-sync",
+      "title": "Multiplayer Synchronization, Voice Chat, and Matchmaking Discrepancies",
+      "summary": "Players experience sudden squad voice chat disconnections, extreme ping indicators in lobbies, enemy rubber-banding despite low ping counters, party splitting during matchmaking, and uncounted damage registration at higher latencies.",
+      "commonSymptoms": [
+        "Squad voice chat disconnects mid-match with lobby ping showing 999",
+        "Enemies stuttering and teleporting on EU servers despite a 42ms ping counter display",
+        "3-stack queues resulting in partial party pulling where a member stays in the lobby",
+        "Shots hitting visual targets without damage registration when ping exceeds 140ms"
+      ],
+      "differences": [
+        "Platforms include Mobile Android, PC Windows, and PlayStation 5",
+        "Issues affect voice services, server tick synchronization, party-member matchmaking grouping, and hit-registration thresholds"
+      ],
+      "hypotheses": [
+        "Hypothesis: Server-side matchmaking state machines and netcode interpolation buffers are dropping packet sequences or mismanaging session tokens under high load."
+      ],
+      "uncertainty": "Server-side performance telemetry, packet capture (PCAP) files, and exact regional node analytics are not provided.",
+      "qaTestScenarios": [
+        "Queue a 3-stack party on PC Windows and record party placement frequency into active matches.",
+        "Simulate network latency spikes over 140ms on Mobile Android to test hit registration consistency against moving targets.",
+        "Monitor EU server sessions on PlayStation 5 around 8 PM UTC to observe enemy rubber-banding behavior relative to displayed ping.",
+        "Test squad voice chat stability on Mobile Android during active match transitions to check for unexpected disconnects and 999 ping spikes."
+      ],
+      "investigationPriority": "P1",
+      "investigationPriorityReasoning": "Degrades the core competitive multiplayer experience, causing match unfairness and complete party disruptions."
+    },
+    {
+      "id": "CL-performance",
+      "title": "Frame Rate Drops and UI Stuttering Under Specific Game Actions",
+      "summary": "Players note significant performance degradation including massive FPS drops during smoke grenade detonations, UI stuttering when navigating menu tabs, and gradual frame rate degradation accompanied by device heating.",
+      "commonSymptoms": [
+        "FPS drops to 20 immediately upon smoke grenade detonation on Android",
+        "Noticeable stutter every time when switching between Store, Loadout, and Rewards tabs on PC",
+        "FPS dropping from 60 to 30 after half an hour of play with device warming on Android"
+      ],
+      "differences": [
+        "Platforms include Mobile Android and PC Windows",
+        "Triggers include particle effects (smoke grenades), menu tab transitions, and prolonged play sessions causing thermal throttling"
+      ],
+      "hypotheses": [
+        "Hypothesis: Smoke particle shaders lack proper LOD batching on mobile GPUs, and frequent UI tab switching triggers unoptimized asset garbage collection or redundant layout recalculations."
+      ],
+      "uncertainty": "Specific mobile device hardware specs, GPU models, and thermal profile telemetry are unavailable.",
+      "qaTestScenarios": [
+        "Deploy smoke grenades in active matches on Mobile Android while tracking frame-rate drops via performance overlays.",
+        "Rapidly switch between Store, Loadout, and Rewards tabs on PC Windows to isolate UI layout stutter.",
+        "Run extended play sessions (30+ minutes) on Mobile Android to monitor frame-rate degradation and device thermal behavior.",
+        "Profile memory allocation during menu navigation to check for memory leaks or excessive texture reloading."
+      ],
+      "investigationPriority": "P2",
+      "investigationPriorityReasoning": "Impacts visual fluidity, playability, and device hardware safety (heating), though it does not outright crash the game."
+    },
+    {
+      "id": "CL-progression-loss",
+      "title": "Match Progression, Leveling, and Quest Milestone Rollbacks",
+      "summary": "Players report losing progress earned during matches, such as newly unlocked scopes, post-match level-ups reverting to previous ranks with zero saved XP, and daily quest progress resetting upon game restart.",
+      "commonSymptoms": [
+        "Unlocked scopes reverting to locked status after game reopen",
+        "Level-up banner appearing during match, but subsequent login reverts level and erases session XP",
+        "Daily quest elimination counts resetting from 8 out of 10 back to 0 after exiting and returning"
+      ],
+      "differences": [
+        "Platforms include Mobile Android, PC Windows, and Xbox Series X|S",
+        "Progression types vary across weapon attachments/scopes, player account levels, and daily quest tracker milestones"
+      ],
+      "hypotheses": [
+        "Hypothesis: Local client save states fail to synchronize and commit progress payloads to player profiles before session termination or transition."
+      ],
+      "uncertainty": "Detailed client-server sync logs and database transaction response codes for affected sessions are missing.",
+      "qaTestScenarios": [
+        "Unlock a specific weapon scope during a match on Mobile Android, exit immediately, and check persistence upon reopening.",
+        "Reach a level milestone in a match on PC Windows, force-close the game client, and verify if XP and level state persist on next login.",
+        "Progress a daily quest to 8/10 eliminations on Xbox Series X|S, exit to dashboard, relaunch, and verify quest tracker values.",
+        "Monitor network requests during match-end summary screens to ensure profile sync packets are successfully acknowledged by the server."
+      ],
+      "investigationPriority": "P1",
+      "investigationPriorityReasoning": "Severe player-facing loss of earned time and effort, leading to major frustration and abandonment risk."
+    }
+  ]
+}
