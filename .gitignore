@@ -1,0 +1,39 @@
+# Dependencies
+node_modules/
+
+# Secrets & environment files (never commit real keys!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*credentials*.json
+client_secret*.json
+
+# Build caches, coverage & logs
+dist/
+build/
+.cache/
+.tmp/
+tmp/
+coverage/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# User-uploaded screenshots (keep placeholder directory)
+uploads/*
+!uploads/.gitkeep
+
+# Optional: uncomment if you prefer not to track runtime-generated reports
+# data/reports.json
