@@ -1,0 +1,31 @@
+# Secrets & local env (NEVER bundle into Docker image!)
+.env
+.env.*
+!.env.example
+*.pem
+*.key
+*.p12
+*.pfx
+*service-account*.json
+*credentials*.json
+client_secret*.json
+
+# Dependencies & git history
+node_modules/
+.git/
+.gitignore
+
+# Logs, caches & editor metadata
+*.log
+npm-debug.log*
+.cache/
+.tmp/
+tmp/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+
+# Runtime uploaded screenshots (keep placeholder)
+uploads/*
+!uploads/.gitkeep
